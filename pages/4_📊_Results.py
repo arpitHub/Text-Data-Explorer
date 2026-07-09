@@ -1,4 +1,5 @@
 import streamlit as st
+import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
 from wordcloud import WordCloud
 import matplotlib.pyplot as plt
@@ -68,7 +69,8 @@ else:
         if hasattr(best_model, "predict_proba"):
             probs = best_model.predict_proba(X_new)[0]
             st.write("### Prediction Probabilities")
-            st.bar_chart(probs)
+            prob_df = pd.DataFrame({"probability": probs}, index=best_model.classes_)
+            st.bar_chart(prob_df)
 
     # --- Word Clouds ---
     st.write("### Word Clouds (Spam vs Ham)")
@@ -76,20 +78,27 @@ else:
         spam_text = " ".join(df[df["label"] == "spam"]["message"].astype(str))
         ham_text = " ".join(df[df["label"] == "ham"]["message"].astype(str))
 
-        spam_wc = WordCloud(width=600, height=400, background_color="white").generate(spam_text)
-        ham_wc = WordCloud(width=600, height=400, background_color="white").generate(ham_text)
-
         col1, col2 = st.columns(2)
         with col1:
             st.write("#### Spam Messages")
-            fig, ax = plt.subplots()
-            ax.imshow(spam_wc, interpolation="bilinear")
-            ax.axis("off")
-            st.pyplot(fig)
+            if spam_text.strip():
+                spam_wc = WordCloud(width=600, height=400, background_color="white").generate(spam_text)
+                fig, ax = plt.subplots()
+                ax.imshow(spam_wc, interpolation="bilinear")
+                ax.axis("off")
+                st.pyplot(fig)
+            else:
+                st.info("No 'spam' labeled messages found in this dataset.")
 
         with col2:
             st.write("#### Ham Messages")
-            fig, ax = plt.subplots()
-            ax.imshow(ham_wc, interpolation="bilinear")
-            ax.axis("off")
-            st.pyplot(fig)
+            if ham_text.strip():
+                ham_wc = WordCloud(width=600, height=400, background_color="white").generate(ham_text)
+                fig, ax = plt.subplots()
+                ax.imshow(ham_wc, interpolation="bilinear")
+                ax.axis("off")
+                st.pyplot(fig)
+            else:
+                st.info("No 'ham' labeled messages found in this dataset.")
+    else:
+        st.info("Word clouds require both 'label' and 'message' columns in the dataset.")

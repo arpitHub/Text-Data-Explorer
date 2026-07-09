@@ -11,8 +11,10 @@ import matplotlib.pyplot as plt
 
 st.title("🤖 Model Builder")
 
-if "tfidf" not in st.session_state or "y" not in st.session_state:
-    st.warning("Please preprocess the dataset first in the Preprocessing page.")
+if "tfidf" not in st.session_state or st.session_state.get("y") is None:
+    st.warning(
+        "Please preprocess a dataset with a 'label' column first in the Preprocessing page."
+    )
 else:
     X = st.session_state["tfidf"]
     y = st.session_state["y"]
@@ -64,9 +66,13 @@ else:
 
     # --- Confusion Matrix ---
     st.write("### Confusion Matrix")
-    cm = confusion_matrix(y_test, best_preds)
+    class_labels = best_model.classes_
+    cm = confusion_matrix(y_test, best_preds, labels=class_labels)
     fig, ax = plt.subplots()
-    sns.heatmap(cm, annot=True, fmt="d", cmap="Blues", ax=ax)
+    sns.heatmap(
+        cm, annot=True, fmt="d", cmap="Blues", ax=ax,
+        xticklabels=class_labels, yticklabels=class_labels,
+    )
     ax.set_xlabel("Predicted")
     ax.set_ylabel("Actual")
     st.pyplot(fig)

@@ -43,14 +43,17 @@ Students can explore datasets, preprocess text, build models, and visualize resu
 ## 📂 Project Structure
 
 ```text
-├── app.py                  # Main entry point and landing page
+├── streamlit_app.py               # Main entry point and landing page
+├── utils.py                       # Shared dataset loading logic
 ├── pages/
-│   ├── 1_Data_Explorer.py  # Load and preview text datasets
-│   ├── 2_Preprocessing.py  # Clean, tokenize, and vectorize text
-│   ├── 3_Model_Builder.py  # Train and evaluate ML models on text data
-│   └── 4_Results.py        # Display predictions, metrics, and misclassifications
-├── requirements.txt        # Dependencies with pinned versions
-└── README.md               # Project guide and documentation
+│   ├── 1_📄_Dataset_Explorer.py   # Load and preview text datasets
+│   ├── 2_🔍_Preprocessing.py      # Clean, tokenize, and vectorize text
+│   ├── 3_🤖_Model_Builder.py      # Train and evaluate ML models on text data
+│   └── 4_📊_Results.py            # Display predictions, metrics, and word clouds
+├── data/
+│   └── sms_spam.csv               # Default SMS Spam dataset
+├── requirements.txt               # Dependencies with pinned versions
+└── README.md                      # Project guide and documentation
 ```
 
 ---
@@ -59,8 +62,8 @@ Students can explore datasets, preprocess text, build models, and visualize resu
 
 1. Clone the repo:
    ```bash
-   git clone https://github.com/your-username/text-explorer-app.git
-   cd text-explorer-app
+   git clone https://github.com/arpithub/text-data-explorer.git
+   cd text-data-explorer
    ```
 2. Install dependencies:
    ```bash
@@ -68,14 +71,14 @@ Students can explore datasets, preprocess text, build models, and visualize resu
    ```
 3. Launch the app:
    ```bash
-   streamlit run app.py
+   streamlit run streamlit_app.py
    ```
 ---
 
 ### 🌐 Deployment
  - Push your repo to GitHub.
  - Go to Streamlit Cloud.
- - Connect your repo and select app.py as the entry point.
+ - Connect your repo and select streamlit_app.py as the entry point.
  - Deploy and share the link with students!
 
 ---

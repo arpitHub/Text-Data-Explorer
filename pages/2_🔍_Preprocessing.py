@@ -114,7 +114,15 @@ TF-IDF helps models focus on *meaningful* words instead of common filler words.
 
 st.write("### Vectorization (Bag of Words vs TF-IDF)")
 
-text_column = st.selectbox("Select text column", df.columns)
+# Default to a likely text column (e.g. "message") instead of always landing on
+# the first column, which is often the label column and forces an extra click.
+columns = list(df.columns)
+label_like = {"label", "target", "class", "category"}
+non_label_columns = [c for c in columns if c.lower() not in label_like]
+default_column = non_label_columns[0] if non_label_columns else columns[0]
+text_column = st.selectbox(
+    "Select text column", columns, index=columns.index(default_column)
+)
 
 # Warn if the user selects the label column
 if text_column.lower() == "label":
@@ -124,13 +132,23 @@ if text_column.lower() == "label":
     )
     st.stop()
 
+# Clean the text column so missing values don't crash the vectorizers
+text_data = df[text_column].fillna("").astype(str)
+
 # Create vectorizers
 bow_vectorizer = CountVectorizer(stop_words="english")
 tfidf_vectorizer = TfidfVectorizer(stop_words="english", min_df=2)  # filter rare words
 
 # Fit-transform
-bow = bow_vectorizer.fit_transform(df[text_column])
-tfidf = tfidf_vectorizer.fit_transform(df[text_column])
+try:
+    bow = bow_vectorizer.fit_transform(text_data)
+    tfidf = tfidf_vectorizer.fit_transform(text_data)
+except ValueError as e:
+    st.error(
+        f"Could not vectorize the selected column: {e}. "
+        "Try a text column with more varied content, or a larger dataset."
+    )
+    st.stop()
 
 # Display shapes
 st.write("**Bag of Words shape:**", bow.shape)
