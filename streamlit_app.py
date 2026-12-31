@@ -29,7 +29,8 @@ elif dataset_choice == "Upload your own":
     if uploaded_file is not None:
         df = pd.read_csv(uploaded_file)
     else:
-        df = pd.read_csv("data/sms_spam.csv")
+        # Same file and encoding as the default option above; it isn't valid UTF-8.
+        df = pd.read_csv("data/sms_spam.csv", encoding="latin-1").rename(columns={"v1": "label", "v2": "message"})[["label", "message"]]
 
     # Store in session state
     st.session_state.df = df
